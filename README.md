@@ -24,7 +24,6 @@ If any of my projects help you, feel free to leave a star.
 
 ## Projects & Tools
 
-<!-- Replace the placeholder below with your own projects. -->
 - **project-name** - one-line description
 
 ## Connect
