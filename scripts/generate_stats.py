@@ -55,8 +55,8 @@ def stats_card(stars, repos, forks, followers, langs):
         ("Followers", followers, "#2ea043"),
         ("Top Language", top, "#f778ba"),
     ]
-    y0, dy = 58, 26
-    h = y0 + dy * len(rows) + 22
+    y0, dy = 58, 30
+    h = 210
     w = 460
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">',
@@ -72,7 +72,7 @@ def stats_card(stars, repos, forks, followers, langs):
             f'<text x="46" y="{y}" fill="#8b949e" font-family="Segoe UI,Arial,sans-serif" font-size="12.5">{label}</text>'
             f'<text x="330" y="{y}" fill="#e6edf3" font-family="Segoe UI,Arial,sans-serif" font-size="12.5" font-weight="600">{esc(value)}</text>'
         )
-    cx, cy, r = 390, 108, 34
+    cx, cy, r = 392, 118, 34
     parts.append(
         f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#30363d" stroke-width="6"/>'
         f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{gc}" stroke-width="6" '
@@ -88,24 +88,25 @@ def stats_card(stars, repos, forks, followers, langs):
 def langs_card(langs):
     total = sum(langs.values()) or 1
     items = langs.most_common(5)
-    row_h, top = 30, 46
-    h = top + row_h * len(items) + 16
-    w = 300
+    w, h = 300, 210
+    top = 58
+    row_h = (h - top - 18) / max(len(items), 1)
     palette = ["#f778ba", "#58a6ff", "#3fb950", "#d29922", "#a371f7"]
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">',
         '<rect width="100%" height="100%" rx="12" fill="#0d1117"/>',
-        '<rect x="0.5" y="0.5" width="299" height="%d" rx="12" fill="none" stroke="#30363d"/>' % (h - 1),
-        '<text x="18" y="28" fill="#58a6ff" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="600">Top Languages</text>',
+        '<rect x="0.5" y="0.5" width="%d" height="%d" rx="12" fill="none" stroke="#30363d"/>' % (w - 1, h - 1),
+        '<text x="20" y="34" fill="#58a6ff" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="600">Top Languages</text>',
+        '<line x1="20" y1="44" x2="280" y2="44" stroke="#30363d"/>',
     ]
     for i, (lang, count) in enumerate(items):
         y = top + i * row_h
         pct = count / total * 100
         parts.append(
-            f'<text x="18" y="{y + 12}" fill="#c9d1d9" font-family="Segoe UI,Arial,sans-serif" font-size="12">{esc(lang)}</text>'
-            f'<text x="282" y="{y + 12}" text-anchor="end" fill="#8b949e" font-family="Segoe UI,Arial,sans-serif" font-size="11">{pct:.0f}%</text>'
-            f'<rect x="18" y="{y + 18}" width="264" height="5" rx="2.5" fill="#21262d"/>'
-            f'<rect x="18" y="{y + 18}" width="{264 * pct / 100:.1f}" height="5" rx="2.5" fill="{palette[i % len(palette)]}"/>'
+            f'<text x="20" y="{y + 10:.0f}" fill="#c9d1d9" font-family="Segoe UI,Arial,sans-serif" font-size="12">{esc(lang)}</text>'
+            f'<text x="280" y="{y + 10:.0f}" text-anchor="end" fill="#8b949e" font-family="Segoe UI,Arial,sans-serif" font-size="11">{pct:.0f}%</text>'
+            f'<rect x="20" y="{y + 16:.0f}" width="260" height="5" rx="2.5" fill="#21262d"/>'
+            f'<rect x="20" y="{y + 16:.0f}" width="{260 * pct / 100:.1f}" height="5" rx="2.5" fill="{palette[i % len(palette)]}"/>'
         )
     parts.append("</svg>")
     return "\n".join(parts)
