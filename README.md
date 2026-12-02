@@ -1,16 +1,32 @@
-## Hi there 👋
+<div align="center">
 
-<!--
-**mxwlcm/mxwlcm** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+# Hi, I'm mxwlcm
 
-Here are some ideas to get you started:
+[![GitHub stats](https://github-readme-stats.vercel.app/api?username=mxwlcm&show_icons=true&theme=radical)](https://github.com/mxwlcm)
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+</div>
+
+## About
+
+This is where I keep notes on projects, tools, and things I learn along the way.
+
+I like turning everyday problems into reusable small tools.
+
+I want to keep my code clear, stable, and easy to maintain.
+
+If any of my projects help you, feel free to leave a star.
+
+## GitHub Stats
+
+[![mxwlcm's GitHub stats](https://github-readme-stats.vercel.app/api?username=mxwlcm&show_icons=true&theme=radical)](https://github.com/anuraghazra/github-readme-stats)
+
+[![Top languages](https://github-readme-stats.vercel.app/api/top-langs/?username=mxwlcm&layout=compact&theme=radical)](https://github.com/anuraghazra/github-readme-stats)
+
+## Projects & Tools
+
+<!-- Replace the placeholder below with your own projects. -->
+- **project-name** - one-line description
+
+## Connect
+
+- GitHub: https://github.com/mxwlcm
