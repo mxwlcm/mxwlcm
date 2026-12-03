@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Auto-rotating stats card generator.
+"""Auto-rotating stats card generator (light + dark variants).
 
 Strategy A: try a list of github-readme-stats mirror endpoints.
 Strategy B: if all mirrors fail, generate SVG locally from the GitHub API.
 
-README always references assets/*.svg, so images load from the repo itself
-and are never blocked by third-party domains.
+README uses <picture> with prefers-color-scheme so the card follows the
+viewer's GitHub theme. Images live in the repo, so they always load.
 """
 import os
 import subprocess
@@ -29,9 +29,12 @@ MIRRORS = [
     "https://github-readme-stats.deno.dev/api",
 ]
 
+# label -> (filename, theme param)
 CARDS = {
-    "github-stats.svg": lambda b: f"{b}?username={USER}&show_icons=true&theme=radical",
-    "top-langs.svg": lambda b: f"{b}/top-langs/?username={USER}&layout=compact&theme=radical",
+    "stats-light": ("github-stats-light.svg", "default"),
+    "stats-dark": ("github-stats-dark.svg", "github_dark"),
+    "langs-light": ("top-langs-light.svg", "default"),
+    "langs-dark": ("top-langs-dark.svg", "github_dark"),
 }
 
 
@@ -45,10 +48,16 @@ def fetch(url, timeout=8):
     return data
 
 
+def build(base, key, theme):
+    if key.startswith("langs"):
+        return f"{base}/top-langs/?username={USER}&layout=compact&theme={theme}"
+    return f"{base}?username={USER}&show_icons=true&theme={theme}"
+
+
 def try_strategy_a():
     for base in MIRRORS:
         try:
-            blobs = {name: fetch(build(base)) for name, build in CARDS.items()}
+            blobs = {name: fetch(build(base, key, theme)) for key, (name, theme) in CARDS.items()}
         except Exception as exc:
             print(f"[A] {base} -> FAIL ({exc})", file=sys.stderr)
             continue

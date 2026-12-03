@@ -2,42 +2,77 @@
 <html lang="zh">
 <head>
 <meta charset="utf-8">
-<title>README 预览</title>
+<title>README 预览（浅色 / 深色）</title>
 <style>
-  body { background:#0d1117; color:#e6edf3; font-family:-apple-system,"Segoe UI",Arial,sans-serif; margin:0; padding:24px; }
-  .wrap { max-width:880px; margin:0 auto; border:1px solid #30363d; border-radius:8px; padding:24px 32px; }
-  h1 { text-align:center; font-size:26px; border-bottom:1px solid #30363d; padding-bottom:12px; }
-  h2 { font-size:18px; border-bottom:1px solid #30363d; padding-bottom:6px; margin-top:28px; }
+  :root { color-scheme: light dark; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Arial,sans-serif; }
+  section { padding:24px 32px; }
+  .light { background:#ffffff; color:#1f2328; }
+  .dark  { background:#0d1117; color:#e6edf3; }
+  .wrap { max-width:880px; margin:0 auto; border-radius:8px; }
+  h1 { text-align:center; font-size:26px; border-bottom:1px solid currentColor; border-color:rgba(128,128,128,.3); padding-bottom:12px; margin:0 0 8px; }
+  h2 { font-size:18px; border-bottom:1px solid rgba(128,128,128,.3); padding-bottom:6px; margin-top:28px; }
+  .tag { display:inline-block; font-size:12px; padding:2px 8px; border-radius:10px; background:rgba(128,128,128,.15); margin-bottom:12px; }
   .center { text-align:center; }
   .center img { vertical-align:middle; height:200px; margin:0 4px; }
-  .badges img { height:26px; }
-  a { color:#58a6ff; }
-  ul { line-height:1.8; color:#c9d1d9; }
-  p { color:#c9d1d9; }
+  ul { line-height:1.8; }
+  a { color:#0969da; }
+  .dark a { color:#58a6ff; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Hi, I'm mxwlcm</h1>
 
-  <h2>About</h2>
-  <p>Notes on projects, tools, and things learned along the way.</p>
-  <ul>
-    <li>Turning everyday problems into reusable small tools</li>
-    <li>Keeping code clear, stable, and easy to maintain</li>
-    <li>If any of my projects help you, feel free to leave a star</li>
-  </ul>
+<section class="light">
+  <div class="wrap">
+    <span class="tag">GitHub 浅色主题 → 自动显示浅色卡片</span>
+    <h1>Hi, I'm mxwlcm</h1>
 
-  <h2>GitHub Stats</h2>
-  <p class="center">
-    <img src="assets/github-stats.svg" alt="mxwlcm's GitHub stats">
-    <img src="assets/top-langs.svg" alt="Top languages">
-  </p>
+    <h2>About</h2>
+    <p>Notes on projects, tools, and things learned along the way.</p>
+    <ul>
+      <li>Turning everyday problems into reusable small tools</li>
+      <li>Keeping code clear, stable, and easy to maintain</li>
+      <li>If any of my projects help you, feel free to leave a star</li>
+    </ul>
 
-  <h2>Connect</h2>
-  <ul>
-    <li>GitHub: <a href="https://github.com/mxwlcm">https://github.com/mxwlcm</a></li>
-  </ul>
-</div>
+    <h2>GitHub Stats</h2>
+    <p class="center">
+      <img src="assets/github-stats-light.svg" alt="mxwlcm's GitHub stats">
+      <img src="assets/top-langs-light.svg" alt="Top languages">
+    </p>
+
+    <h2>Connect</h2>
+    <ul>
+      <li>GitHub: <a href="https://github.com/mxwlcm">https://github.com/mxwlcm</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="dark">
+  <div class="wrap">
+    <span class="tag">GitHub 深色主题 → 自动显示深色卡片</span>
+    <h1>Hi, I'm mxwlcm</h1>
+
+    <h2>About</h2>
+    <p>Notes on projects, tools, and things learned along the way.</p>
+    <ul>
+      <li>Turning everyday problems into reusable small tools</li>
+      <li>Keeping code clear, stable, and easy to maintain</li>
+      <li>If any of my projects help you, feel free to leave a star</li>
+    </ul>
+
+    <h2>GitHub Stats</h2>
+    <p class="center">
+      <img src="assets/github-stats-dark.svg" alt="mxwlcm's GitHub stats">
+      <img src="assets/top-langs-dark.svg" alt="Top languages">
+    </p>
+
+    <h2>Connect</h2>
+    <ul>
+      <li>GitHub: <a href="https://github.com/mxwlcm">https://github.com/mxwlcm</a></li>
+    </ul>
+  </div>
+</section>
+
 </body>
 </html>

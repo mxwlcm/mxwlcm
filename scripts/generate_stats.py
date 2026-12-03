@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate GitHub stats SVG cards from the public GitHub API.
+"""Generate light + dark GitHub stats SVG cards from the public GitHub API.
 
 No third-party image service required. Runs locally or in GitHub Actions.
 """
@@ -19,6 +19,24 @@ HEADERS = {"Accept": "application/vnd.github+json", "User-Agent": "stats-card"}
 if TOKEN:
     HEADERS["Authorization"] = f"Bearer {TOKEN}"
 
+THEMES = {
+    "dark": {
+        "bg": "#0d1117", "border": "#30363d", "title": "#58a6ff",
+        "text": "#e6edf3", "muted": "#8b949e", "track": "#21262d",
+        "rows": ["#e3b341", "#388bfd", "#a371f7", "#2ea043", "#f778ba"],
+        "grade": {"A+": "#2ea043", "A": "#2f81f7", "A-": "#388bfd",
+                  "B+": "#a371f7", "B": "#d29922", "C+": "#8b949e"},
+    },
+    "light": {
+        "bg": "#ffffff", "border": "#d0d7de", "title": "#0969da",
+        "text": "#1f2328", "muted": "#59636e", "track": "#eaeef2",
+        "rows": ["#9a6700", "#0969da", "#8250df", "#1a7f37", "#bf3989"],
+        "grade": {"A+": "#1a7f37", "A": "#0969da", "A-": "#218bff",
+                  "B+": "#8250df", "B": "#9a6700", "C+": "#59636e"},
+    },
+}
+FONT = "-apple-system,Segoe UI,Arial,sans-serif"
+
 
 def api(url):
     req = urllib.request.Request(url, headers=HEADERS)
@@ -30,86 +48,85 @@ def esc(s):
     return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def grade(stars, repos, followers):
+def grade_of(stars, repos, followers):
     score = stars + repos * 2 + followers * 3
     if score >= 500:
-        return "A+", "#2ea043"
+        return "A+"
     if score >= 100:
-        return "A", "#2f81f7"
+        return "A"
     if score >= 30:
-        return "A-", "#388bfd"
+        return "A-"
     if score >= 10:
-        return "B+", "#a371f7"
+        return "B+"
     if score >= 3:
-        return "B", "#d29922"
-    return "C+", "#8b949e"
+        return "B"
+    return "C+"
 
 
-def stats_card(stars, repos, forks, followers, langs):
-    g, gc = grade(stars, repos, followers)
+def stats_card(stars, repos, forks, followers, langs, theme):
+    t = THEMES[theme]
+    g = grade_of(stars, repos, followers)
     top = langs.most_common(1)[0][0] if langs else "—"
     rows = [
-        ("Total Stars Earned", stars, "#e3b341"),
-        ("Total Repos", repos, "#388bfd"),
-        ("Total Forks", forks, "#a371f7"),
-        ("Followers", followers, "#2ea043"),
-        ("Top Language", top, "#f778ba"),
+        ("Total Stars Earned", stars),
+        ("Total Repos", repos),
+        ("Total Forks", forks),
+        ("Followers", followers),
+        ("Top Language", top),
     ]
+    w, h = 460, 210
     y0, dy = 58, 30
-    h = 210
-    w = 460
-    parts = [
+    p = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">',
-        '<rect width="100%" height="100%" rx="12" fill="#0d1117"/>',
-        '<rect x="0.5" y="0.5" width="459" height="%d" rx="12" fill="none" stroke="#30363d"/>' % (h - 1),
-        f'<text x="24" y="34" fill="#58a6ff" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="600">{esc(USER)}&#39;s GitHub Stats</text>',
-        '<line x1="24" y1="44" x2="436" y2="44" stroke="#30363d"/>',
+        f'<rect width="100%" height="100%" rx="12" fill="{t["bg"]}"/>',
+        f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="12" fill="none" stroke="{t["border"]}"/>',
+        f'<text x="24" y="34" fill="{t["title"]}" font-family="{FONT}" font-size="17" font-weight="600">{esc(USER)}&#39;s GitHub Stats</text>',
+        f'<line x1="24" y1="44" x2="{w - 24}" y2="44" stroke="{t["border"]}"/>',
     ]
-    for i, (label, value, color) in enumerate(rows):
+    for i, (label, value) in enumerate(rows):
         y = y0 + i * dy
-        parts.append(
-            f'<circle cx="32" cy="{y - 5}" r="3.5" fill="{color}"/>'
-            f'<text x="46" y="{y}" fill="#8b949e" font-family="Segoe UI,Arial,sans-serif" font-size="12.5">{label}</text>'
-            f'<text x="330" y="{y}" fill="#e6edf3" font-family="Segoe UI,Arial,sans-serif" font-size="12.5" font-weight="600">{esc(value)}</text>'
+        p.append(
+            f'<circle cx="32" cy="{y - 5}" r="3.5" fill="{t["rows"][i]}"/>'
+            f'<text x="46" y="{y}" fill="{t["muted"]}" font-family="{FONT}" font-size="12.5">{label}</text>'
+            f'<text x="330" y="{y}" fill="{t["text"]}" font-family="{FONT}" font-size="12.5" font-weight="600">{esc(value)}</text>'
         )
     cx, cy, r = 392, 118, 34
-    parts.append(
-        f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#30363d" stroke-width="6"/>'
+    gc = t["grade"][g]
+    circ = 2 * 3.14159 * r
+    p.append(
+        f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{t["track"]}" stroke-width="6"/>'
         f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{gc}" stroke-width="6" '
-        f'stroke-dasharray="{2 * 3.14159 * r * 0.82:.1f} {2 * 3.14159 * r:.1f}" '
-        f'transform="rotate(-90 {cx} {cy})" stroke-linecap="round"/>'
-        f'<text x="{cx}" y="{cy + 7}" text-anchor="middle" fill="{gc}" '
-        f'font-family="Segoe UI,Arial,sans-serif" font-size="26" font-weight="700">{g}</text>'
+        f'stroke-dasharray="{circ * 0.82:.1f} {circ:.1f}" transform="rotate(-90 {cx} {cy})" stroke-linecap="round"/>'
+        f'<text x="{cx}" y="{cy + 7}" text-anchor="middle" fill="{gc}" font-family="{FONT}" font-size="26" font-weight="700">{g}</text>'
     )
-    parts.append("</svg>")
-    return "\n".join(parts)
+    p.append("</svg>")
+    return "\n".join(p)
 
 
-def langs_card(langs):
+def langs_card(langs, theme):
+    t = THEMES[theme]
     total = sum(langs.values()) or 1
     items = langs.most_common(5)
-    w, h = 300, 210
-    top = 58
+    w, h, top = 300, 210, 58
     row_h = (h - top - 18) / max(len(items), 1)
-    palette = ["#f778ba", "#58a6ff", "#3fb950", "#d29922", "#a371f7"]
-    parts = [
+    p = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">',
-        '<rect width="100%" height="100%" rx="12" fill="#0d1117"/>',
-        '<rect x="0.5" y="0.5" width="%d" height="%d" rx="12" fill="none" stroke="#30363d"/>' % (w - 1, h - 1),
-        '<text x="20" y="34" fill="#58a6ff" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="600">Top Languages</text>',
-        '<line x1="20" y1="44" x2="280" y2="44" stroke="#30363d"/>',
+        f'<rect width="100%" height="100%" rx="12" fill="{t["bg"]}"/>',
+        f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="12" fill="none" stroke="{t["border"]}"/>',
+        f'<text x="20" y="34" fill="{t["title"]}" font-family="{FONT}" font-size="16" font-weight="600">Top Languages</text>',
+        f'<line x1="20" y1="44" x2="{w - 20}" y2="44" stroke="{t["border"]}"/>',
     ]
     for i, (lang, count) in enumerate(items):
         y = top + i * row_h
         pct = count / total * 100
-        parts.append(
-            f'<text x="20" y="{y + 10:.0f}" fill="#c9d1d9" font-family="Segoe UI,Arial,sans-serif" font-size="12">{esc(lang)}</text>'
-            f'<text x="280" y="{y + 10:.0f}" text-anchor="end" fill="#8b949e" font-family="Segoe UI,Arial,sans-serif" font-size="11">{pct:.0f}%</text>'
-            f'<rect x="20" y="{y + 16:.0f}" width="260" height="5" rx="2.5" fill="#21262d"/>'
-            f'<rect x="20" y="{y + 16:.0f}" width="{260 * pct / 100:.1f}" height="5" rx="2.5" fill="{palette[i % len(palette)]}"/>'
+        p.append(
+            f'<text x="20" y="{y + 10:.0f}" fill="{t["text"]}" font-family="{FONT}" font-size="12">{esc(lang)}</text>'
+            f'<text x="{w - 20}" y="{y + 10:.0f}" text-anchor="end" fill="{t["muted"]}" font-family="{FONT}" font-size="11">{pct:.0f}%</text>'
+            f'<rect x="20" y="{y + 16:.0f}" width="{w - 40}" height="5" rx="2.5" fill="{t["track"]}"/>'
+            f'<rect x="20" y="{y + 16:.0f}" width="{(w - 40) * pct / 100:.1f}" height="5" rx="2.5" fill="{t["rows"][i % len(t["rows"])]}"/>'
         )
-    parts.append("</svg>")
-    return "\n".join(parts)
+    p.append("</svg>")
+    return "\n".join(p)
 
 
 def main():
@@ -120,8 +137,11 @@ def main():
     followers = user.get("followers", 0)
     langs = Counter(r["language"] for r in repos if r.get("language"))
 
-    (ASSETS / "github-stats.svg").write_text(stats_card(stars, len(repos), forks, followers, langs), encoding="utf-8")
-    (ASSETS / "top-langs.svg").write_text(langs_card(langs), encoding="utf-8")
+    for theme in ("light", "dark"):
+        (ASSETS / f"github-stats-{theme}.svg").write_text(
+            stats_card(stars, len(repos), forks, followers, langs, theme), encoding="utf-8")
+        (ASSETS / f"top-langs-{theme}.svg").write_text(
+            langs_card(langs, theme), encoding="utf-8")
     print(f"OK stars={stars} repos={len(repos)} forks={forks} followers={followers} langs={dict(langs)}")
 
 
